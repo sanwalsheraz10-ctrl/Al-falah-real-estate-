@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AL-FALAH PROPERTY</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f2f2f2;padding:12px;padding-bottom:60px}
+.top{background:#0B6E4F;color:#fff;text-align:center;padding:20px;border-radius:15px;max-width:600px;margin:auto;position:relative}
+.top h1{font-size:26px}
+.top p{font-size:13px;margin-top:5px}
+#adminDot{position:absolute;top:6px;right:10px;width:26px;height:26px;background:rgba(255,255,255,0.2);border-radius:50%;color:#fff;font-size:16px;line-height:26px;text-align:center}
+.btns{display:flex;gap:8px;overflow-x:auto;padding:12px 5px;max-width:600px;margin:auto}
+.btns button{padding:11px 18px;border:none;border-radius:50px;background:#ddd;font-weight:bold;white-space:nowrap}
+.btns button.active{background:#0B6E4F;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:600px;margin:5px auto}
+.card{background:#fff;border-radius:15px;overflow:hidden}
+.card img{width:100%;height:160px;object-fit:cover;background:#eee}
+.card .b{padding:11px}
+.price{color:#0B6E4F;font-weight:bold;margin:6px 0}
+.waBtn{background:#25D366;color:#fff;width:100%;padding:13px;border:none;border-radius:8px;font-weight:bold;font-size:15px}
+.admin-only{display:none !important}
+body.admin .admin-only{display:block !important}
+body.admin .adminBtns{display:flex !important}
+.adminBtns{display:none !important;gap:5px;margin-top:6px}
+.adminBtns button{flex:1;padding:8px;border:none;border-radius:6px;font-weight:bold}
+.edit{background:#FFC107}.del{background:#ff4444;color:#fff}
+#formBox,#detailBox{display:none;max-width:600px;margin:10px auto;background:#fff;padding:15px;border-radius:15px}
+#formBox input,#formBox select,#formBox textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+#formBox button{width:100%;padding:14px;background:#0B6E4F;color:#fff;border:none;border-radius:10px;font-weight:bold}
+.upload{display:block;background:#eee;padding:12px;border-radius:8px;text-align:center;margin:6px 0}
+#detailBox img{width:100%;border-radius:10px}
+#detailBox video{width:100%;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="top">
+<div id="adminDot">•</div>
+<h1>AL-FALAH PROPERTY</h1>
+<p>Apna Ghar Select Karen - Rawalpindi - 1 se 10 Marla Tak</p>
+</div>
+
+<div class="admin-only" id="addBtnTop" style="background:#000;color:#fff;padding:13px;border-radius:10px;text-align:center;margin:12px auto;max-width:600px;font-weight:bold">+ Ghar Add Karen</div>
+
+<div id="formBox">
+<h3 id="formTitle">Naya Ghar Add Karen</h3>
+<select id="marla"><option value="1">1 Marla</option><option value="2">2 Marla</option><option value="3">3 Marla</option><option value="4">4 Marla</option><option value="5">5 Marla</option><option value="6">6 Marla</option><option value="7">7 Marla</option><option value="8">8 Marla</option><option value="9">9 Marla</option><option value="10">10 Marla</option></select>
+<input id="loc" placeholder="Location - Adiala Road">
+<input id="price" placeholder="Price - Rs 45 Lakh">
+<textarea id="detail" placeholder="Detail - Kamre, Kitchen, Gas Pani Bijli"></textarea>
+<label class="upload">📷 Photo Chunen<input type="file" id="photoFile" accept="image/*" style="display:none"></label>
+<p id="photoName" style="font-size:12px;color:green"></p>
+<label class="upload">🎥 Video Chunen<input type="file" id="videoFile" accept="video/*" style="display:none"></label>
+<p id="videoName" style="font-size:12px;color:green"></p>
+<button id="saveBtn">Save Karen</button>
+<button id="closeAdminBtn" style="background:#888;margin-top:6px">Admin Band Karen</button>
+</div>
+
+<div id="detailBox"><button id="backBtn" style="padding:8px 15px;border:none;border-radius:20px;margin-bottom:10px">⬅ Wapis</button><div id="detailContent"></div></div>
+
+<div class="btns" id="filterBtns">
+<button data-m="all" class="active">Sab</button>
+<button data-m="1">1</button><button data-m="2">2</button><button data-m="3">3</button><button data-m="4">4</button><button data-m="5">5</button><button data-m="6">6</button><button data-m="7">7</button><button data-m="8">8</button><button data-m="9">9</button><button data-m="10">10 Marla</button>
+</div>
+
+<div class="grid" id="list"></div>
+<div style="text-align:center;color:#888;font-size:12px;margin-top:20px">AL-FALAH PROPERTY • Rawalpindi • 0312-5950983</div>
+
+<script>
+var ghars=[]; try{ghars=JSON.parse(localStorage.getItem('alfalah_final')||'[]')}catch(e){ghars=[]}
+var myPhoto="",myVideo="",editIndex=-1;
+if(ghars.length==0){
+ghars=[
+{marla:'1',loc:'Adiala Road',price:'Rs 45 Lakh',detail:'2 Kamre, 1 Kitchen, 1 Washroom, Gas Pani Bijli',photo:'https://picsum.photos/400/300?1',video:''},
+{marla:'3',loc:'Adiala Road',price:'Rs 95 Lakh',detail:'4 Kamre, 2 Kitchen, 3 Washroom',photo:'https://picsum.photos/400/300?3',video:''},
+{marla:'5',loc:'Adiala Road',price:'Rs 1 Crore 50 Lakh',detail:'5 Kamre, 2 Kitchen, Gas Pani Bijli',photo:'https://picsum.photos/400/300?5',video:''},
+{marla:'10',loc:'Adiala Road',price:'Rs 2 Crore 80 Lakh',detail:'7 Kamre, 3 Kitchen, Bari Kothi',photo:'https://picsum.photos/400/300?10',video:''}
+];
+}
+function saveData(){try{localStorage.setItem('alfalah_final',JSON.stringify(ghars))}catch(e){}}
+function show(){
+var list=document.getElementById('list'); list.innerHTML="";
+ghars.forEach(function(g,i){
+var div=document.createElement('div'); div.className='card'; div.setAttribute('data-marla',g.marla);
+div.innerHTML='<div class="clickDetail"><img src="'+g.photo+'"><div class="b"><h3>'+g.marla+' Marla House</h3><p>📍 '+g.loc+'</p><div class="price">'+g.price+'</div></div></div><div class="b" style="padding-top:0"><button class="waBtn">💬 WhatsApp Karen</button><div class="adminBtns admin-only"><button class="edit">Edit</button><button class="del">Delete</button></div></div>';
+div.querySelector('.clickDetail').addEventListener('click',function(){openDetail(i)});
+div.querySelector('.waBtn').addEventListener('click',function(e){e.stopPropagation(); var msg='Assalam-o-Alaikum, Mujhe AL-FALAH PROPERTY se '+g.marla+' Marla House chahiye '+g.loc+' wala, Price '+g.price; window.open('https://wa.me/923125950983?text='+encodeURIComponent(msg),'_blank')});
+div.querySelector('.edit').addEventListener('click',function(e){e.stopPropagation(); editGhar(i)});
+div.querySelector('.del').addEventListener('click',function(e){e.stopPropagation(); delGhar(i)});
+list.appendChild(div);
+});
+}
+document.getElementById('filterBtns').addEventListener('click',function(e){var btn=e.target.closest('button'); if(!btn) return; var m=btn.getAttribute('data-m'); document.querySelectorAll('#filterBtns button').forEach(function(b){b.classList.remove('active')}); btn.classList.add('active'); document.querySelectorAll('.card').forEach(function(c){if(m=='all'||c.getAttribute('data-marla')==m){c.style.display='block'}else{c.style.display='none'}})});
+var taps=0,lastTap=0;
+document.getElementById('adminDot').addEventListener('click',function(e){e.stopPropagation(); var now=Date.now(); if(now-lastTap>2000) taps=0; lastTap=now; taps++; if(taps>=3){taps=0; var p=prompt('Admin Password:'); if(p==='1234'){document.body.classList.add('admin'); alert('Admin ON ✅ Ab Add ka button aa gaya')}}});
+if(window.location.hash==='#admin'){document.body.classList.add('admin')}
+document.getElementById('addBtnTop').addEventListener('click',function(){editIndex=-1; myPhoto=""; myVideo=""; document.getElementById('formTitle').innerText='Naya Ghar Add Karen'; document.getElementById('formBox').style.display='block'; window.scrollTo(0,0)});
+document.getElementById('closeAdminBtn').addEventListener('click',function(){document.body.classList.remove('admin'); document.getElementById('formBox').style.display='none'});
+document.getElementById('backBtn').addEventListener('click',function(){document.getElementById('detailBox').style.display='none'});
+document.getElementById('photoFile').addEventListener('change',function(e){var r=new FileReader(); r.onload=function(){myPhoto=r.result; document.getElementById('photoName').innerText='Photo Ho Gayi ✅'}; r.readAsDataURL(e.target.files[0])});
+document.getElementById('videoFile').addEventListener('change',function(e){var r=new FileReader(); r.onload=function(){myVideo=r.result; document.getElementById('videoName').innerText='Video Ho Gayi ✅'}; r.readAsDataURL(e.target.files[0])});
+document.getElementById('saveBtn').addEventListener('click',function(){var g={marla:document.getElementById('marla').value,loc:document.getElementById('loc').value,price:document.getElementById('price').value,detail:document.getElementById('detail').value,photo:myPhoto,video:myVideo}; if(!g.loc||!g.price){alert('Location aur Price likhen');return} if(editIndex>=0){if(!myPhoto) g.photo=ghars[editIndex].photo; if(!myVideo) g.video=ghars[editIndex].video; ghars[editIndex]=g} else {if(!myPhoto){alert('Photo select karen');return} ghars.push(g)} saveData(); document.getElementById('formBox').style.display='none'; show(); alert('Ho Gaya! ✅')});
+function delGhar(i){if(confirm('Delete kar dun?')){ghars.splice(i,1); saveData(); show()}}
+function editGhar(i){editIndex=i; var g=ghars[i]; document.getElementById('marla').value=g.marla; document.getElementById('loc').value=g.loc; document.getElementById('price').value=g.price; document.getElementById('detail').value=g.detail; document.getElementById('formTitle').innerText='Ghar Edit Karen'; document.getElementById('formBox').style.display='block'; window.scrollTo(0,0)}
+function openDetail(i){var g=ghars[i]; var html='<img src="'+g.photo+'"><h2 style="margin:10px 0">'+g.marla+' Marla House - '+g.loc+'</h2><div style="background:#e8f5e9;padding:12px;border-radius:10px;font-size:20px;font-weight:bold;color:#0B6E4F;text-align:center">'+g.price+'</div><p style="margin:12px 0">'+(g.detail||'')+'</p>'; if(g.video){html+='<video controls src="'+g.video+'" style="width:100%"></video>'} html+='<button id="detailWa" style="background:#25D366;color:#fff;width:100%;padding:15px;border:none;border-radius:10px;font-weight:bold;margin-top:12px;font-size:16px">💬 WhatsApp Pe Baat Karen</button>'; document.getElementById('detailContent').innerHTML=html; document.getElementById('detailBox').style.display='block'; window.scrollTo(0,0); document.getElementById('detailWa').addEventListener('click',function(){window.open('https://wa.me/923125950983?text='+encodeURIComponent('Mujhe '+g.marla+' Marla House chahiye'),'_blank')})}
+show();
+</script>
+</body>
+</html>
